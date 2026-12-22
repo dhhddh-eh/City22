@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>City22 — Lada Drive</title>
+<style>
+  html,body{margin:0;padding:0;overflow:hidden;background:#111;font-family:Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+  canvas{display:block}
+  #hud{position:fixed;inset:0;pointer-events:none}
+  .btn{position:fixed;pointer-events:auto;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.35);color:#fff;border-radius:14px;font-weight:bold;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+  .btn:active{background:rgba(255,255,255,.25)}
+  #gas{right:18px;bottom:18px;width:82px;height:82px;font-size:16px}
+  #brake{right:110px;bottom:18px;width:70px;height:70px;font-size:14px}
+  #left{left:18px;bottom:18px;width:74px;height:74px;font-size:24px}
+  #right{left:102px;bottom:18px;width:74px;height:74px;font-size:24px}
+  #hand{right:18px;bottom:112px;width:82px;height:44px;font-size:12px}
+  #gear{left:18px;bottom:102px;width:74px;height:42px;font-size:13px}
+  #speedo{position:fixed;left:16px;top:14px;background:rgba(0,0,0,.5);padding:8px 14px;border-radius:12px;font-size:18px;font-weight:bold}
+  #cityname{position:fixed;left:50%;transform:translateX(-50%);top:12px;background:rgba(0,0,0,.5);padding:6px 14px;border-radius:12px;font-size:14px}
+  #topbar{position:fixed;right:12px;top:12px;display:flex;gap:6px;pointer-events:auto}
+  select{background:rgba(0,0,0,.65);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:6px 8px;font-size:12px}
+</style>
+</head>
+<body>
+<div id="hud">
+  <div id="speedo">0 км/ч <span id="gearlbl">D1</span></div>
+  <div id="cityname">Уфа</div>
+  <div id="topbar">
+    <select id="citySel"></select>
+    <select id="carSel"></select>
+  </div>
+  <div id="hand" class="btn">РУЧНИК</div>
+  <div id="gear" class="btn">D/R</div>
+  <div id="left" class="btn">◀</div>
+  <div id="right" class="btn">▶</div>
+  <div id="brake" class="btn">ТОРМОЗ</div>
+  <div id="gas" class="btn">ГАЗ</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
