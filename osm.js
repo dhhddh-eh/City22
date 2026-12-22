@@ -1,8 +1,8 @@
 const CITIES = [
-  {id:'ufa', name:'Уфа', lat:54.7367, lon:55.9837, river:'Белая'},
-  {id:'salavat', name:'Салават', lat:53.3617, lon:55.9245, river:'Белая'},
-  {id:'sterlitamak', name:'Стерлитамак', lat:53.6303, lon:55.9310, river:'Белая'},
-  {id:'meleuz', name:'Мелеуз', lat:52.9575, lon:55.9297, river:'Белая'}
+  {id:'ufa', name:'Уфа', lat:54.7367, lon:55.9837},
+  {id:'salavat', name:'Салават', lat:53.3617, lon:55.9245},
+  {id:'sterlitamak', name:'Стерлитамак', lat:53.6303, lon:55.9310},
+  {id:'meleuz', name:'Мелеуз', lat:52.9575, lon:55.9297}
 ];
 
 function latLonToMeters(lat, lon, cLat, cLon) {
@@ -11,21 +11,37 @@ function latLonToMeters(lat, lon, cLat, cLon) {
   return [x, z];
 }
 
+async function fetchOverpassFast(q) {
+  const mirrors = [
+    'https://maps.mail.ru/osm/tools/overpass/api/interpreter?data=',
+    'https://overpass-api.de/api/interpreter?data=',
+    'https://overpass.kumi.systems/api/interpreter?data='
+  ];
+  for (const base of mirrors) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4500);
+    try {
+      const res = await fetch(base + encodeURIComponent(q), {signal: ctrl.signal});
+      clearTimeout(timer);
+      if (res.ok) return await res.json();
+    } catch(e) {
+      clearTimeout(timer);
+    }
+  }
+  return null;
+}
+
 async function loadCityOSM(city, scene, onStatus) {
-  const radius = 750;
-  const q = `[out:json][timeout:25];(
+  const radius = 550;
+  const q = `[out:json][timeout:10];(
     way["building"](around:${radius},${city.lat},${city.lon});
     way["highway"](around:${radius},${city.lat},${city.lon});
-    way["natural"="water"](around:${radius + 300},${city.lat},${city.lon});
+    way["natural"="water"](around:${radius + 200},${city.lat},${city.lon});
     way["leisure"="park"](around:${radius},${city.lat},${city.lon});
-    way["man_made"="works"](around:1200,${city.lat},${city.lon});
   );out body;>;out skel qt;`;
 
-  let data = null;
-  try {
-    const res = await fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(q));
-    if (res.ok) data = await res.json();
-  } catch(e) { console.warn('OSM fetch error', e); }
+  onStatus('Запрос к OpenStreetMap (до 5 сек)...');
+  const data = await fetchOverpassFast(q);
 
   const group = new THREE.Group();
   const roofMat = new THREE.MeshLambertMaterial({map: TEX.roof});
@@ -42,7 +58,6 @@ async function loadCityOSM(city, scene, onStatus) {
     const nodes = {};
     data.elements.forEach(el => { if (el.type === 'node') nodes[el.id] = [el.lon, el.lat]; });
 
-    // Дороги
     data.elements.forEach(el => {
       if (el.type !== 'way' || !el.tags || !el.tags.highway) return;
       const pts = el.nodes.map(id => nodes[id]).filter(Boolean);
@@ -58,8 +73,7 @@ async function loadCityOSM(city, scene, onStatus) {
         const tex = TEX.asphalt.clone();
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
         tex.repeat.set(1, Math.max(1, len / 14));
-        const mat = new THREE.MeshLambertMaterial({map: tex});
-        const seg = new THREE.Mesh(new THREE.PlaneGeometry(width, len), mat);
+        const seg = new THREE.Mesh(new THREE.PlaneGeometry(width, len), new THREE.MeshLambertMaterial({map: tex}));
         seg.rotation.order = 'YXZ';
         seg.rotation.y = Math.atan2(-dx, -dz);
         seg.rotation.x = -Math.PI / 2;
@@ -69,7 +83,6 @@ async function loadCityOSM(city, scene, onStatus) {
       }
     });
 
-    // Вода (Белая)
     data.elements.forEach(el => {
       if (el.type !== 'way' || !el.tags || el.tags.natural !== 'water') return;
       const pts = el.nodes.map(id => nodes[id]).filter(Boolean);
@@ -85,7 +98,6 @@ async function loadCityOSM(city, scene, onStatus) {
       group.add(mesh);
     });
 
-    // Здания
     data.elements.forEach(el => {
       if (el.type !== 'way' || !el.tags || !el.tags.building) return;
       const pts = el.nodes.map(id => nodes[id]).filter(Boolean);
@@ -109,23 +121,21 @@ async function loadCityOSM(city, scene, onStatus) {
     });
   }
 
-  // Если Overpass не ответил — генерируем реалистичную застройку вокруг центра
-  if (bldCount < 15) {
-    onStatus('OSM не ответил, строим кварталы по карте города...');
+  if (bldCount < 12) {
+    onStatus('Строим кварталы по сетке...');
     for (let ix = -6; ix <= 6; ix++) {
-      for (let iz = -8; iz <= 8; iz++) {
-        if (Math.abs(ix) < 1.5 || (Math.random() < 0.25)) continue;
+      for (let iz = -7; iz <= 7; iz++) {
+        if (Math.abs(ix) < 1.5 || Math.random() < 0.22) continue;
         const w = 12 + Math.random() * 18, d = 10 + Math.random() * 14;
         const h = (4 + Math.floor(Math.random() * 9)) * 3.0;
-        const geo = new THREE.BoxGeometry(w, h, d);
-        const mesh = new THREE.Mesh(geo, [panelMat, panelMat, roofMat, roofMat, panelMat, panelMat]);
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [panelMat, panelMat, roofMat, roofMat, panelMat, panelMat]);
         mesh.position.set(ix * 28 + (Math.random()-0.5)*6, h/2, iz * 26 + (Math.random()-0.5)*6);
         mesh.castShadow = true; mesh.receiveShadow = true;
         group.add(mesh);
         bldCount++;
       }
     }
-    for (let i = -220; i <= 220; i += 20) {
+    for (let i = -200; i <= 200; i += 20) {
       const tex = TEX.asphalt.clone();
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 2);
       const road = new THREE.Mesh(new THREE.PlaneGeometry(10, 20), new THREE.MeshLambertMaterial({map: tex}));
@@ -134,21 +144,18 @@ async function loadCityOSM(city, scene, onStatus) {
     }
   }
 
-  // Деревья
-  for (let i = 0; i < 180; i++) {
+  for (let i = 0; i < 150; i++) {
     const t = new THREE.Group();
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 2.2, 6), new THREE.MeshLambertMaterial({color: 0x5a3d24}));
     trunk.position.y = 1.1; t.add(trunk);
     const crown = new THREE.Mesh(new THREE.SphereGeometry(1.4 + Math.random()*0.6, 7, 6), new THREE.MeshLambertMaterial({color: 0x2e6b34}));
     crown.position.y = 2.9; crown.scale.y = 1.15; t.add(crown);
-    const ang = Math.random() * Math.PI * 2, rad = 15 + Math.random() * 240;
+    const ang = Math.random() * Math.PI * 2, rad = 15 + Math.random() * 220;
     t.position.set(Math.cos(ang) * rad, 0, Math.sin(ang) * rad);
     group.add(t);
   }
 
-  // Узнаваемые ориентиры
   if (city.id === 'salavat') {
-    // Трубы и факелы промзоны на севере
     for (let i = 0; i < 5; i++) {
       const pipe = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 3.2, 55 + i*12, 12), new THREE.MeshLambertMaterial({color: 0x9aa0a6}));
       pipe.position.set(-120 + i*38, 32 + i*6, -180);
@@ -159,7 +166,6 @@ async function loadCityOSM(city, scene, onStatus) {
     }
   }
   if (city.id === 'sterlitamak') {
-    // Силуэт шихана Торатау на горизонте
     const sh = new THREE.Mesh(new THREE.ConeGeometry(160, 85, 5), new THREE.MeshLambertMaterial({color: 0x6b7a65}));
     sh.position.set(260, 42, -320);
     group.add(sh);
