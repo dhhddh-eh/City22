@@ -22,13 +22,14 @@
   #status{position:fixed;left:50%;transform:translateX(-50%);top:46px;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:10px;font-size:11px;opacity:.9}
   #topbar{position:fixed;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;pointer-events:auto;align-items:flex-end}
   select{background:rgba(10,14,22,.85);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:6px 8px;font-size:12px;max-width:165px}
+  #err{position:fixed;left:10px;right:10px;bottom:120px;background:rgba(150,20,20,.9);color:#fff;padding:8px;border-radius:10px;font-size:11px;display:none;z-index:30;white-space:pre-wrap;max-height:120px;overflow:auto}
 </style>
 </head>
 <body>
 <div id="hud">
   <div id="speedo">0 км/ч <span id="gearlbl">D1</span></div>
   <div id="cityname">Уфа</div>
-  <div id="status">готово</div>
+  <div id="status">загрузка...</div>
   <div id="topbar">
     <select id="citySel"></select>
     <select id="carSel"></select>
@@ -41,10 +42,19 @@
   <div id="brake" class="btn">ТОРМОЗ</div>
   <div id="gas" class="btn">ГАЗ</div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<div id="err"></div>
+<script>
+window.onerror = function(msg, src, line, col) {
+  var e = document.getElementById('err');
+  e.style.display = 'block';
+  e.textContent += 'Ошибка: ' + msg + ' (' + src + ':' + line + ')\n';
+};
+</script>
+<script src="three.min.js"></script>
 <script>
 if (!window.THREE) {
-  document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+  document.getElementById('err').style.display = 'block';
+  document.getElementById('err').textContent = 'Three.js не загрузился! Проверь файл three.min.js';
 }
 </script>
 <script src="textures.js"></script>
