@@ -1,125 +1,168 @@
-const cities = [
-  {id:'ufa', name:'Уфа', sky:0x8fb8de, ground:0x4f7a46, bld:0xb9b3a7},
-  {id:'salavat', name:'Салават', sky:0xc7b79e, ground:0x5c6b4c, bld:0xa9a49b},
-  {id:'sterlitamak', name:'Стерлитамак', sky:0x9ec4e6, ground:0x567a50, bld:0xc2b8aa},
-  {id:'meleuz', name:'Мелеуз', sky:0xa9cfe8, ground:0x4c7c4f, bld:0xbfb6a8}
-];
-const cars = [
-  {id:'granta', name:'Granta Sedan 87 л.с', hp:87, color:0x9b1c1c},
-  {id:'granta_cross', name:'Granta Cross', hp:87, color:0x6e4b2a},
-  {id:'vesta', name:'Vesta Sedan 106 л.с', hp:106, color:0x1f4e8c},
-  {id:'vesta_sw', name:'Vesta SW', hp:106, color:0x2e6b4f},
-  {id:'vesta_cross', name:'Vesta Cross', hp:122, color:0x555a60},
-  {id:'niva', name:'Niva Travel/Legend', hp:80, color:0x3d5c3a},
-  {id:'largus', name:'Largus', hp:87, color:0xd8d8d8},
-  {id:'aura', name:'Aura', hp:90, color:0x2c2f36},
-  {id:'iskra', name:'Iskra', hp:106, color:0x8c1f28}
-];
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 1000);
+scene.background = new THREE.Color(0x7fb2e5);
+scene.fog = new THREE.Fog(0x9cc4e8, 140, 520);
+
+const camera = new THREE.PerspectiveCamera(62, innerWidth/innerHeight, 0.1, 1200);
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
 document.body.appendChild(renderer.domElement);
 
-const light = new THREE.DirectionalLight(0xffffff, 1);
-light.position.set(30, 60, 20);
-scene.add(light);
-scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+const hemi = new THREE.HemisphereLight(0xcfe6ff, 0x4a5a40, 0.85);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff2d6, 1.15);
+sun.position.set(90, 140, 70);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -160; sun.shadow.camera.right = 160;
+sun.shadow.camera.top = 160; sun.shadow.camera.bottom = -160;
+scene.add(sun);
 
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(600,600), new THREE.MeshLambertMaterial({color:0x4f7a46}));
-ground.rotation.x = -Math.PI/2;
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), new THREE.MeshLambertMaterial({color: 0x4e7344}));
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
 scene.add(ground);
 
-const road = new THREE.Mesh(new THREE.PlaneGeometry(14,600), new THREE.MeshLambertMaterial({color:0x333333}));
-road.rotation.x = -Math.PI/2; road.position.y = 0.02;
-scene.add(road);
+let currentCar = buildLadaCar(LADA_CARS[0], LADA_CARS[0].colors[0]);
+scene.add(currentCar);
+let currentCityGroup = null;
 
-const buildings = [];
-for(let i=0;i<45;i++){
-  const w = 6+Math.random()*8, h = 8+Math.random()*28, d = 6+Math.random()*8;
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshLambertMaterial({color:0xb9b3a7}));
-  const side = i%2===0 ? 1 : -1;
-  m.position.set(side*(14+Math.random()*35), h/2, -240 + i*11);
-  scene.add(m); buildings.push(m);
+// Парковка с другими Ладами
+const parked = [];
+function spawnParkedCars() {
+  parked.forEach(c => scene.remove(c));
+  parked.length = 0;
+  LADA_CARS.slice(0, 7).forEach((cfg, i) => {
+    const c = buildLadaCar(cfg, cfg.colors[0]);
+    c.position.set(-10 + i * 3.2, 0, -8);
+    c.rotation.y = Math.PI;
+    scene.add(c);
+    parked.push(c);
+  });
 }
-
-const car = new THREE.Group();
-const body = new THREE.Mesh(new THREE.BoxGeometry(2,1,4.2), new THREE.MeshLambertMaterial({color:0x9b1c1c}));
-body.position.y = 0.9; car.add(body);
-const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.7,0.75,2), new THREE.MeshLambertMaterial({color:0x222831}));
-cabin.position.set(0,1.65,-0.1); car.add(cabin);
-scene.add(car);
+spawnParkedCars();
 
 let speed = 0, heading = 0, steer = 0, gear = 1, handbrake = false;
 let gasHeld = false, brakeHeld = false, leftHeld = false, rightHeld = false;
-const maxSpeedKmh = 120;
+let camMode = 0; // 0 - за машиной, 1 - капот, 2 - орбита
 
-function bindHold(id, down, up){
+function bindHold(id, down, up) {
   const el = document.getElementById(id);
-  el.addEventListener('pointerdown', e=>{e.preventDefault(); down();});
-  ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev, e=>{e.preventDefault(); if(up) up();}));
+  el.addEventListener('pointerdown', e => { e.preventDefault(); down(); });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); if (up) up(); }));
 }
-bindHold('gas', ()=>gasHeld=true, ()=>gasHeld=false);
-bindHold('brake', ()=>brakeHeld=true, ()=>brakeHeld=false);
-bindHold('left', ()=>leftHeld=true, ()=>leftHeld=false);
-bindHold('right', ()=>rightHeld=true, ()=>rightHeld=false);
-document.getElementById('hand').addEventListener('pointerdown', e=>{e.preventDefault(); handbrake=!handbrake;});
-document.getElementById('gear').addEventListener('pointerdown', e=>{e.preventDefault(); gear = gear===1 ? -1 : 1;});
+bindHold('gas', () => gasHeld = true, () => gasHeld = false);
+bindHold('brake', () => brakeHeld = true, () => brakeHeld = false);
+bindHold('left', () => leftHeld = true, () => leftHeld = false);
+bindHold('right', () => rightHeld = true, () => rightHeld = false);
+document.getElementById('hand').addEventListener('pointerdown', e => { e.preventDefault(); handbrake = !handbrake; });
+document.getElementById('gear').addEventListener('pointerdown', e => { e.preventDefault(); gear = gear === 1 ? -1 : 1; });
+document.getElementById('cam').addEventListener('pointerdown', e => { e.preventDefault(); camMode = (camMode + 1) % 3; });
 
 const citySel = document.getElementById('citySel');
-cities.forEach((c,i)=>{const o=document.createElement('option'); o.value=i; o.textContent=c.name; citySel.appendChild(o);});
+CITIES.forEach((c, i) => { const o = document.createElement('option'); o.value = i; o.textContent = c.name; citySel.appendChild(o); });
 const carSel = document.getElementById('carSel');
-cars.forEach((c,i)=>{const o=document.createElement('option'); o.value=i; o.textContent=c.name; carSel.appendChild(o);});
+LADA_CARS.forEach((c, i) => { const o = document.createElement('option'); o.value = i; o.textContent = c.name; carSel.appendChild(o); });
 
-citySel.addEventListener('change', ()=>{
-  const c = cities[citySel.value];
-  document.getElementById('cityname').textContent = c.name;
-  scene.background = new THREE.Color(c.sky);
-  ground.material.color.setHex(c.ground);
-  buildings.forEach(b=>b.material.color.setHex(c.bld));
+async function switchCity(idx) {
+  const city = CITIES[idx];
+  document.getElementById('cityname').textContent = city.name;
+  const loader = document.getElementById('loader');
+  loader.style.display = 'flex';
+  document.getElementById('loadTitle').textContent = city.name;
+  document.getElementById('loadSub').textContent = 'Загружаем реальные улицы и дома из OpenStreetMap...';
+
+  if (currentCityGroup) scene.remove(currentCityGroup);
+  currentCityGroup = await loadCityOSM(city, scene, msg => {
+    document.getElementById('loadSub').textContent = msg;
+  });
+
+  currentCar.position.set(0, 0, 20);
+  heading = 0; speed = 0; gear = 1;
+  loader.style.display = 'none';
+}
+
+citySel.addEventListener('change', () => switchCity(parseInt(citySel.value)));
+carSel.addEventListener('change', () => {
+  const cfg = LADA_CARS[carSel.value];
+  scene.remove(currentCar);
+  currentCar = buildLadaCar(cfg, cfg.colors[0]);
+  currentCar.position.set(0, 0, 20);
+  scene.add(currentCar);
 });
-carSel.addEventListener('change', ()=>{
-  const c = cars[carSel.value];
-  body.material.color.setHex(c.color);
-});
 
-function update(dt){
-  const targetSteer = (leftHeld?1:0) - (rightHeld?1:0);
-  steer += (targetSteer - steer) * Math.min(1, dt*8);
-  const accel = gasHeld ? 1 : 0;
-  const brake = brakeHeld ? 1 : 0;
-  const hpFactor = cars[carSel.value].hp / 87;
-  speed += accel * 22 * hpFactor * dt;
-  speed -= brake * 40 * dt;
-  if(handbrake) speed -= 55 * dt;
-  speed -= speed * 0.35 * dt;
-  speed = Math.max(-35, Math.min(maxSpeedKmh, speed));
-  if(Math.abs(speed) < 0.1) speed = 0;
+function update(dt) {
+  const targetSteer = (leftHeld ? 1 : 0) - (rightHeld ? 1 : 0);
+  steer += (targetSteer - steer) * Math.min(1, dt * 9);
 
-  heading += steer * dt * (1.6 * (speed / (Math.abs(speed)+25)) * (gear>=0?1:-1));
-  car.rotation.y = heading;
-  car.position.x += Math.sin(heading) * speed * dt * 0.35;
-  car.position.z -= Math.cos(heading) * speed * dt * 0.35;
-  if(car.position.z < -260) car.position.z = 260;
+  const cfg = LADA_CARS[carSel.value];
+  const hpFactor = cfg.hp / 87;
+  const maxSpeed = 125 * Math.min(1.35, hpFactor);
 
-  camera.position.set(car.position.x - Math.sin(heading)*9, 5.5, car.position.z + Math.cos(heading)*9);
-  camera.lookAt(car.position.x, 1.5, car.position.z - Math.cos(heading)*4);
+  if (gasHeld) speed += 24 * hpFactor * dt;
+  if (brakeHeld) speed -= 42 * dt;
+  if (handbrake) speed -= 65 * dt;
+  speed -= speed * 0.30 * dt;
+  speed = Math.max(-35, Math.min(maxSpeed, speed));
+  if (Math.abs(speed) < 0.08) speed = 0;
+
+  const dir = gear < 0 ? -1 : 1;
+  heading += steer * dt * 1.65 * (speed / (Math.abs(speed) + 18)) * dir;
+  currentCar.rotation.y = heading;
+
+  const fwdX = Math.sin(heading) * dir;
+  const fwdZ = -Math.cos(heading) * dir;
+  currentCar.position.x += fwdX * Math.abs(speed) * dt * 0.36 * dir;
+  currentCar.position.z += fwdZ * Math.abs(speed) * dt * 0.36 * dir;
+
+  // Вращение колёс и поворот передних
+  const wheels = currentCar.userData.wheels;
+  wheels.forEach(w => {
+    if (w.front) w.group.rotation.y = steer * 0.42;
+    w.group.rotation.x += (speed * dt * 0.36) / w.radius;
+  });
+
+  // Камера
+  if (camMode === 0) {
+    const cx = currentCar.position.x - Math.sin(heading) * 8.5;
+    const cz = currentCar.position.z + Math.cos(heading) * 8.5;
+    camera.position.lerp(new THREE.Vector3(cx, 4.2, cz), Math.min(1, dt * 6));
+    camera.lookAt(currentCar.position.x, 1.4, currentCar.position.z);
+  } else if (camMode === 1) {
+    camera.position.set(
+      currentCar.position.x + Math.sin(heading) * 0.4,
+      1.55,
+      currentCar.position.z - Math.cos(heading) * 0.4
+    );
+    camera.lookAt(
+      currentCar.position.x + Math.sin(heading) * 20,
+      1.4,
+      currentCar.position.z - Math.cos(heading) * 20
+    );
+  } else {
+    camera.position.set(currentCar.position.x + 12, 9, currentCar.position.z + 12);
+    camera.lookAt(currentCar.position.x, 1.2, currentCar.position.z);
+  }
 
   document.getElementById('speedo').firstChild.nodeValue = Math.round(Math.abs(speed)) + ' км/ч ';
-  document.getElementById('gearlbl').textContent = handbrake ? 'P' : (gear<0 ? 'R' : 'D1');
+  document.getElementById('gearlbl').textContent = handbrake ? 'P' : (gear < 0 ? 'R' : 'D1');
 }
 
 let last = performance.now();
-function loop(now){
-  const dt = Math.min(0.05, (now-last)/1000); last = now;
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
   update(dt);
   renderer.render(scene, camera);
   requestAnimationFrame(loop);
 }
+
+switchCity(0);
 requestAnimationFrame(loop);
 
-addEventListener('resize', ()=>{
-  camera.aspect = innerWidth/innerHeight;
+addEventListener('r'size', () => {
+  camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
