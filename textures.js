@@ -1,14 +1,12 @@
-function makeCanvasTex(w, h, draw, repeatX, repeatY) {
+function makeCanvasTex(w, h, draw, rx, ry) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
-  const ctx = c.getContext('2d');
-  draw(ctx, w, h);
+  draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  if (repeatX) t.repeat.set(repeatX, repeatY || repeatX);
+  if (rx) t.repeat.set(rx, ry || rx);
   return t;
 }
-
 const TEX = {
   panel: makeCanvasTex(256, 256, (ctx, w, h) => {
     ctx.fillStyle = '#b9b4aa'; ctx.fillRect(0, 0, w, h);

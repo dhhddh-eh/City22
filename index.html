@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>City22 — Lada Drive (Real OSM)</title>
+<title>City22 — Lada Drive</title>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#0b0e14;font-family:Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
   canvas{display:block}
@@ -17,22 +17,18 @@
   #hand{right:16px;bottom:110px;width:86px;height:42px;font-size:11px}
   #gear{left:16px;bottom:96px;width:72px;height:40px;font-size:13px}
   #cam{left:96px;bottom:96px;width:72px;height:40px;font-size:12px}
-  #speedo{position:fixed;left:14px;top:12px;background:rgba(10,14,22,.65);padding:8px 14px;border-radius:14px;font-size:18px;font-weight:bold;border:1px solid rgba(255,255,255,.18)}
-  #cityname{position:fixed;left:50%;transform:translateX(-50%);top:12px;background:rgba(10,14,22,.65);padding:6px 14px;border-radius:12px;font-size:13px;border:1px solid rgba(255,255,255,.18)}
+  #speedo{position:fixed;left:14px;top:12px;background:rgba(10,14,22,.7);padding:8px 14px;border-radius:14px;font-size:18px;font-weight:bold;border:1px solid rgba(255,255,255,.18)}
+  #cityname{position:fixed;left:50%;transform:translateX(-50%);top:12px;background:rgba(10,14,22,.7);padding:6px 14px;border-radius:12px;font-size:13px;border:1px solid rgba(255,255,255,.18)}
+  #status{position:fixed;left:50%;transform:translateX(-50%);top:46px;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:10px;font-size:11px;opacity:.9}
   #topbar{position:fixed;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;pointer-events:auto;align-items:flex-end}
-  select{background:rgba(10,14,22,.8);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:6px 8px;font-size:12px;max-width:160px}
-  #loader{position:fixed;inset:0;background:rgba(6,9,15,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;text-align:center;padding:20px}
-  #loader h2{margin:0 0 10px;font-size:20px}
-  #loader p{opacity:.8;font-size:13px;max-width:300px}
-  .spin{width:34px;height:34px;border:3px solid rgba(255,255,255,.2);border-top-color:#5cc8ff;border-radius:50%;animation:sp 1s linear infinite;margin-bottom:14px}
-  @keyframes sp{to{transform:rotate(360deg)}}
+  select{background:rgba(10,14,22,.85);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:6px 8px;font-size:12px;max-width:165px}
 </style>
 </head>
 <body>
-<div id="loader"><div class="spin"></div><h2 id="loadTitle">Загрузка города...</h2><p id="loadSub">Скачиваем реальные здания и улицы из OpenStreetMap</p></div>
 <div id="hud">
   <div id="speedo">0 км/ч <span id="gearlbl">D1</span></div>
   <div id="cityname">Уфа</div>
+  <div id="status">готово</div>
   <div id="topbar">
     <select id="citySel"></select>
     <select id="carSel"></select>
@@ -46,9 +42,13 @@
   <div id="gas" class="btn">ГАЗ</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+if (!window.THREE) {
+  document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+}
+</script>
 <script src="textures.js"></script>
 <script src="lada.js"></script>
-<script src="osm.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
