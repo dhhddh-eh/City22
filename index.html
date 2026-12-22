@@ -8,34 +8,42 @@
   html,body{margin:0;height:100%;overflow:hidden;background:#0b0e14;font-family:Arial,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
   canvas{display:block}
   #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
-  .btn{position:fixed;pointer-events:auto;background:rgba(15,20,30,.55);border:2px solid rgba(255,255,255,.35);color:#fff;border-radius:16px;font-weight:bold;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+  .btn{position:fixed;pointer-events:auto;background:rgba(12,16,24,.62);border:2px solid rgba(255,255,255,.32);color:#fff;border-radius:16px;font-weight:bold;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);box-shadow:0 4px 12px rgba(0,0,0,.35);text-align:center;line-height:1.1}
   .btn:active{background:rgba(255,255,255,.28)}
-  #gas{right:16px;bottom:16px;width:86px;height:86px;font-size:16px;background:rgba(25,110,45,.65);border-color:#6de38b}
-  #brake{right:108px;bottom:16px;width:68px;height:68px;font-size:12px;background:rgba(130,25,25,.65);border-color:#ff8e8e}
-  #left{left:16px;bottom:16px;width:72px;height:72px;font-size:26px}
-  #right{left:96px;bottom:16px;width:72px;height:72px;font-size:26px}
-  #hand{right:16px;bottom:110px;width:86px;height:42px;font-size:11px}
-  #gear{left:16px;bottom:96px;width:72px;height:40px;font-size:13px}
-  #cam{left:96px;bottom:96px;width:72px;height:40px;font-size:12px}
-  #speedo{position:fixed;left:14px;top:12px;background:rgba(10,14,22,.7);padding:8px 14px;border-radius:14px;font-size:18px;font-weight:bold;border:1px solid rgba(255,255,255,.18)}
-  #cityname{position:fixed;left:50%;transform:translateX(-50%);top:12px;background:rgba(10,14,22,.7);padding:6px 14px;border-radius:12px;font-size:13px;border:1px solid rgba(255,255,255,.18)}
-  #status{position:fixed;left:50%;transform:translateX(-50%);top:46px;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:10px;font-size:11px;opacity:.9}
-  #topbar{position:fixed;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;pointer-events:auto;align-items:flex-end}
-  select{background:rgba(10,14,22,.85);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:6px 8px;font-size:12px;max-width:165px}
-  #err{position:fixed;left:10px;right:10px;bottom:120px;background:rgba(150,20,20,.9);color:#fff;padding:8px;border-radius:10px;font-size:11px;display:none;z-index:30;white-space:pre-wrap;max-height:120px;overflow:auto}
+  #gas{right:14px;bottom:14px;width:86px;height:86px;font-size:16px;background:rgba(22,105,42,.72);border-color:#6de38b}
+  #brake{right:106px;bottom:14px;width:68px;height:68px;font-size:12px;background:rgba(130,24,24,.72);border-color:#ff8e8e}
+  #left{left:14px;bottom:14px;width:72px;height:72px;font-size:28px}
+  #right{left:92px;bottom:14px;width:72px;height:72px;font-size:28px}
+  #hand{right:14px;bottom:108px;width:86px;height:40px;font-size:11px}
+  #lights{right:106px;bottom:90px;width:68px;height:36px;font-size:11px}
+  #gear{left:14px;bottom:92px;width:72px;height:38px;font-size:13px}
+  #cam{left:92px;bottom:92px;width:72px;height:38px;font-size:11px}
+  #reset{left:14px;bottom:136px;width:72px;height:32px;font-size:10px;background:rgba(90,60,10,.7)}
+  #speedo{position:fixed;left:12px;top:10px;background:rgba(8,12,18,.78);padding:6px 12px;border-radius:14px;font-size:17px;font-weight:bold;border:1px solid rgba(255,255,255,.2);min-width:145px}
+  #rpmbar{height:5px;background:rgba(255,255,255,.18);border-radius:3px;margin-top:4px;overflow:hidden}
+  #rpmfill{height:100%;width:15%;background:linear-gradient(90deg,#4be36d,#ffd23f,#ff4b4b)}
+  #cityname{position:fixed;left:50%;transform:translateX(-50%);top:10px;background:rgba(8,12,18,.78);padding:5px 12px;border-radius:12px;font-size:12px;border:1px solid rgba(255,255,255,.2);text-align:center;max-width:44vw}
+  #poi{font-size:10px;opacity:.85;display:block;margin-top:2px;color:#ffe082}
+  #topbar{position:fixed;right:10px;top:10px;display:flex;flex-direction:column;gap:5px;pointer-events:auto;align-items:flex-end}
+  select{background:rgba(8,12,18,.88);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:5px 7px;font-size:11px;max-width:150px}
+  #mapbox{position:fixed;right:10px;top:110px;width:118px;height:118px;border-radius:50%;border:2px solid rgba(255,255,255,.35);overflow:hidden;background:rgba(0,0,0,.5);pointer-events:auto}
+  #minimap{width:100%;height:100%}
+  #err{position:fixed;left:10px;right:10px;bottom:155px;background:rgba(150,20,20,.92);color:#fff;padding:8px;border-radius:10px;font-size:11px;display:none;z-index:30;white-space:pre-wrap;max-height:110px;overflow:auto}
 </style>
 </head>
 <body>
 <div id="hud">
-  <div id="speedo">0 км/ч <span id="gearlbl">D1</span></div>
-  <div id="cityname">Уфа</div>
-  <div id="status">загрузка...</div>
+  <div id="speedo">0 км/ч <span id="gearlbl">D1</span><div id="rpmbar"><div id="rpmfill"></div></div></div>
+  <div id="cityname">Уфа<span id="poi">Центр</span></div>
+  <div id="mapbox"><canvas id="minimap" width="120" height="120"></canvas></div>
   <div id="topbar">
     <select id="citySel"></select>
     <select id="carSel"></select>
   </div>
+  <div id="reset" class="btn">СБРОС</div>
   <div id="hand" class="btn">РУЧНИК</div>
-  <div id="gear" class="btn">D/R</div>
+  <div id="lights" class="btn">ФАРЫ ВКЛ</div>
+  <div id="gear" class="btn">D / R</div>
   <div id="cam" class="btn">КАМЕРА</div>
   <div id="left" class="btn">◀</div>
   <div id="right" class="btn">▶</div>
@@ -44,21 +52,16 @@
 </div>
 <div id="err"></div>
 <script>
-window.onerror = function(msg, src, line, col) {
+window.onerror = function(msg, src, line) {
   var e = document.getElementById('err');
   e.style.display = 'block';
   e.textContent += 'Ошибка: ' + msg + ' (' + src + ':' + line + ')\n';
 };
 </script>
 <script src="three.min.js"></script>
-<script>
-if (!window.THREE) {
-  document.getElementById('err').style.display = 'block';
-  document.getElementById('err').textContent = 'Three.js не загрузился! Проверь файл three.min.js';
-}
-</script>
 <script src="textures.js"></script>
 <script src="lada.js"></script>
+<script src="cities.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
