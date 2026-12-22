@@ -1,0 +1,1 @@
+{"id":"lada_aura","brand":"Lada","model":"Aura","body":"sedan","year":2024,"engine":{"type":"1.6 16V","power_hp":90,"torque_nm":148},"transmission":{"gearbox":"5MT","drivetrain":"FWD"},"mass_kg":1250,"top_speed_kmh":175,"accel_0_100":12.0,"dims":{"length_mm":4480,"width_mm":1764,"height_mm":1500,"wheelbase_mm":2700,"clearance_mm":175}}

@@ -1,0 +1,1 @@
+{"id":"lada_iskra","brand":"Lada","model":"Iskra","body":"sedan","year":2025,"engine":{"type":"1.6 16V","power_hp":106,"torque_nm":148},"transmission":{"gearbox":"5MT","drivetrain":"FWD"},"mass_kg":1250,"top_speed_kmh":180,"accel_0_100":11.3,"dims":{"length_mm":4470,"width_mm":1764,"height_mm":1500,"wheelbase_mm":2680,"clearance_mm":180}}

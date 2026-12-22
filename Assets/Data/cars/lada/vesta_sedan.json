@@ -1,0 +1,1 @@
+{"id":"lada_vesta_sedan","brand":"Lada","model":"Vesta","body":"sedan","year":2019,"engine":{"type":"1.6 16V","power_hp":106,"torque_nm":148},"transmission":{"gearbox":"5MT","drivetrain":"FWD"},"mass_kg":1230,"top_speed_kmh":182,"accel_0_100":11.2,"dims":{"length_mm":4410,"width_mm":1764,"height_mm":1497,"wheelbase_mm":2635,"clearance_mm":178}}

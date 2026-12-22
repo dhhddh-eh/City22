@@ -1,0 +1,1 @@
+{"id":"lada_granta_sedan_2019","brand":"Lada","model":"Granta","body":"sedan","year":2019,"engine":{"type":"1.6 8V","power_hp":87,"torque_nm":140,"rpm_peak":5100},"transmission":{"gearbox":"5MT","drivetrain":"FWD"},"mass_kg":1075,"top_speed_kmh":172,"accel_0_100":11.6,"dims":{"length_mm":4268,"width_mm":1700,"height_mm":1500,"wheelbase_mm":2476,"clearance_mm":160}}

@@ -1,0 +1,7 @@
+Library/
+Temp/
+Obj/
+Build/
+*.csproj
+*.sln
+.DS_Store

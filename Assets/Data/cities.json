@@ -1,0 +1,57 @@
+{
+  "cities": [
+    {
+      "id": "ufa",
+      "name": "Уфа",
+      "name_ba": "Өфө",
+      "center": { "lat": 54.7388, "lon": 55.9721 },
+      "spawn": { "lat": 54.7367, "lon": 55.9837, "heading": 90 },
+      "districts": ["Центр", "Сипайлово", "Зелёная роща"],
+      "pois": [
+        { "id": "kleshch", "name": "Памятник клещу Валере", "lat": 54.7358, "lon": 55.9747, "type": "landmark" },
+        { "id": "druzhby", "name": "Монумент Дружбы", "lat": 54.7205, "lon": 55.9949, "type": "landmark" },
+        { "id": "shaimuratov", "name": "Памятник Шаймуратову", "lat": 54.7367, "lon": 55.9837, "type": "landmark" },
+        { "id": "most_belaya", "name": "Мост через Белую", "lat": 54.7183, "lon": 55.9606, "type": "bridge" }
+      ]
+    },
+    {
+      "id": "salavat",
+      "name": "Салават",
+      "center": { "lat": 53.3617, "lon": 55.9245 },
+      "spawn": { "lat": 53.3617, "lon": 55.9245, "heading": 0 },
+      "districts": ["Жилая зона (ЮВ)", "Промзона (СЗ)"],
+      "pois": [
+        { "id": "naberezhnaya", "name": "Набережная «Добро пожаловать»", "lat": 53.3688, "lon": 55.9331, "type": "park" },
+        { "id": "stela", "name": "Стела на въезде", "lat": 53.3755, "lon": 55.9290, "type": "landmark" },
+        { "id": "promzona", "name": "Газпром нефтехим Салават", "lat": 53.3920, "lon": 55.8900, "type": "industrial" }
+      ]
+    },
+    {
+      "id": "sterlitamak",
+      "name": "Стерлитамак",
+      "center": { "lat": 53.6303, "lon": 55.9310 },
+      "spawn": { "lat": 53.6303, "lon": 55.9310, "heading": 90 },
+      "districts": ["Центр (Стерлепариж)", "Парк Победы"],
+      "pois": [
+        { "id": "sterleparis", "name": "Площадь «Стерлепариж»", "lat": 53.6303, "lon": 55.9310, "type": "square" },
+        { "id": "park_pobedy", "name": "Парк Победы", "lat": 53.6348, "lon": 55.9462, "type": "park" },
+        { "id": "toratau", "name": "Шихан Торатау (вид)", "lat": 53.5513, "lon": 56.0955, "type": "viewpoint" }
+      ]
+    },
+    {
+      "id": "meleuz",
+      "name": "Мелеуз",
+      "center": { "lat": 52.9575, "lon": 55.9297 },
+      "spawn": { "lat": 52.9575, "lon": 55.9297, "heading": 45 },
+      "districts": ["Центр", "Частный сектор"],
+      "pois": [
+        { "id": "most_meleuz", "name": "Мост через Белую", "lat": 52.9560, "lon": 55.9350, "type": "bridge" }
+      ]
+    }
+  ],
+  "routes": [
+    { "from": "ufa", "to": "sterlitamak", "real_km": 120, "game_km": 12 },
+    { "from": "sterlitamak", "to": "salavat", "real_km": 25, "game_km": 3 },
+    { "from": "salavat", "to": "meleuz", "real_km": 40, "game_km": 4 }
+  ]
+}
